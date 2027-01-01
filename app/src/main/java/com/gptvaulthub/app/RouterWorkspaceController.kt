@@ -1,5 +1,7 @@
 package com.gptvaulthub.app
 
+import com.gptvaulthub.app.NeuralTopologyCanvasView.NodeStatus
+import com.gptvaulthub.app.NeuralTopologyCanvasView.TopologyNodeItem
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Handler
@@ -795,7 +797,19 @@ class RouterWorkspaceController(
                 )
                 val index = monitorItems.indexOfFirst { it.accountId == approved.failedAccountId }
                 if (index >= 0) monitorItems[index] = replacement
-                topology?.onNodeRerouted(approved.failedAccountId, backup)
+                val backupSnap = GptTokenMeter.snapshot(backup)
+                topology?.onNodeRerouted(
+                    approved.failedAccountId,
+                    TopologyNodeItem(
+                        accountId = backup.id,
+                        label = backup.label,
+                        modelTag = backupSnap.detectedModel,
+                        quotaRemainingPct = (100 - backupSnap.usagePercent).coerceIn(0, 100),
+                        status = NodeStatus.DISPATCHING,
+                        latencyMs = backup.lastLatencyMs,
+                        previewText = outputs[backup.id].orEmpty().take(120)
+                    )
+                )
                 dispatch(listOf(replacement), ++batchToken)
             }
         }, { offerFailover() })

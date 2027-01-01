@@ -45,6 +45,15 @@ class AiOrchestratorClient {
             "meta-llama/llama-3.3-70b-instruct"
         )
 
+        const val DEFAULT_GEMINI_PRIMARY = "gemini-2.5-flash-lite"
+        const val DEFAULT_GEMINI_BACKUP = "gemini-2.5-flash"
+        const val DEFAULT_GROQ_PRIMARY = "llama-3.3-70b-versatile"
+        const val DEFAULT_GROQ_BACKUP = "llama-3.1-8b-instant"
+        const val DEFAULT_OPENAI_PRIMARY = "gpt-4o-mini"
+        const val DEFAULT_OPENAI_BACKUP = "gpt-4.1-mini"
+        const val DEFAULT_OPENROUTER_PRIMARY = "google/gemini-2.5-flash-lite"
+        const val DEFAULT_OPENROUTER_BACKUP = "openai/gpt-4o-mini"
+
         // Cadangan otomatis bila model pilihan sudah dipensiunkan oleh penyedia.
         private val GEMINI_FALLBACKS = listOf("gemini-2.5-flash-lite", "gemini-3.5-flash-lite")
         private val GROQ_FALLBACKS = listOf("openai/gpt-oss-120b", "openai/gpt-oss-20b")

@@ -301,11 +301,12 @@ class OctopusMascotAndFaqManager(
                 reply.text = "Gurita sedang menyiapkan jawaban..."
                 askJob = scope.launch {
                     try {
-                        val result = aiClient.completeFast(
+                        val result = aiClient.generateFast(
                             apiKey = apiKey,
                             preferredModel = db.setting("ai_model"),
                             systemInstruction = guardrail(),
                             userPrompt = question,
+                            maxOutputTokens = 1000,
                             baseUrl = db.setting("ai_base_url"),
                             backupModel = db.setting("ai_backup_model")
                         )
