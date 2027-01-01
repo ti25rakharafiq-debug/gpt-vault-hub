@@ -1,0 +1,75 @@
+name: Build and Release APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Ensure Gradle Wrapper
+        run: |
+          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
+          chmod +x gradlew
+
+      - name: Prepare Release Keystore
+        run: |
+          mkdir -p app
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+          else
+            STORE_PASS="${KEYSTORE_PASSWORD:-gptvault123}"
+            keytool -genkeypair -v -keystore app/release.keystore -alias "${KEY_ALIAS:-gptvault}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$STORE_PASS" -keypass "${KEY_PASSWORD:-$STORE_PASS}" -dname "CN=GPTVaultHub, OU=Mobile, O=Personal, L=Jakarta, ST=Jakarta, C=ID"
+          fi
+
+      - name: Build Signed Release APK
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk "gpt-vault-hub-v1.0.${{ github.run_number }}.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-vault-hub-apk
+          path: gpt-vault-hub-v1.0.${{ github.run_number }}.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: GPT Vault Hub v1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: gpt-vault-hub-v1.0.${{ github.run_number }}.apk
+          generate_release_notes: true
+          make_latest: true

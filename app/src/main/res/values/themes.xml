@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GPTVaultHub" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="colorPrimary">#6366F1</item>
+        <item name="colorPrimaryVariant">#4F46E5</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#6366F1</item>
+        <item name="colorAccent">#6366F1</item>
+        <item name="colorSurface">#EEF1F7</item>
+        <item name="android:colorBackground">#F6F7FB</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">#EEF1F7</item>
+        <item name="android:navigationBarColor">#F6F7FB</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
